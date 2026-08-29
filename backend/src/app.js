@@ -19,19 +19,25 @@ const exportRoutes = require('./routes/exportRoutes');
 const app = express();
 
 app.use(helmet());
+const allowedOrigins = [
+  'https://installment-system-two.vercel.app',
+  'http://localhost:5173'
+];
+
 app.use(
   cors({
-    origin: [
-      'https://installment-system-two.vercel.app',
-      'http://localhost:5173'
-    ],
+    origin: function (origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization']
   })
 );
-
-app.options('*', cors());
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 if (process.env.NODE_ENV !== 'test') {
